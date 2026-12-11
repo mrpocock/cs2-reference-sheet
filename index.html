@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2 Interactive JavaScript Reference Sheet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<style>
+  :root {
+    --bg: #07130e;
+    --surface: #11241c;
+    --surface-hover: #173126;
+    --border: #234738;
+    --text: #ecfdf5;
+    --muted: #86efac;
+    --accent: #34d399;
+    --accent-dark: #059669;
+    --warn: #fb7185;
+    --code-bg: #050d0a;
+    --success: #6ee7b7;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* Header & Search */
+  header {
+    background: linear-gradient(135deg, #11241c 0%, #07130e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    max-width: 1150px;
+    margin: 0 auto 14px auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .title-group h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .title-group p {
+    margin: 2px 0 0 0;
+    font-size: 0.85rem;
+    color: #a7f3d0;
+  }
+  .search-box {
+    position: relative;
+    flex: 1;
+    min-width: 240px;
+    max-width: 380px;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 9px 14px 9px 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--code-bg);
+    color: var(--text);
+    font-size: 0.9rem;
+    outline: none;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box .material-icons {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: var(--muted);
+  }
+
+  /* Tabs */
+  .tabs {
+    max-width: 1150px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .tab-btn {
+    background: var(--surface);
+    color: #a7f3d0;
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { background: var(--surface-hover); color: #fff; }
+  .tab-btn.active {
+    background: var(--accent-dark);
+    color: #04100b;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1150px;
+    margin: 20px auto;
+    padding: 0 20px 80px 20px;
+  }
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+  body.searching .section-panel { display: block; }
+  body.searching .section-banner { display: block; }
+
+  .section-banner {
+    display: none;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin: 24px 0 10px 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+  }
+
+  /* Cards Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .card h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #fff;
+  }
+  .badge {
+    font-size: 0.7rem;
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #d1fae5;
+  }
+  .rule-alert {
+    background: rgba(16, 185, 129, 0.14);
+    border-left: 3px solid var(--accent);
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    color: #a7f3d0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Code Blocks (Single & Multi-Item) */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid #1b3a2d;
+    border-radius: 8px;
+    padding: 10px;
+    position: relative;
+  }
+  .code-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .copy-btn {
+    background: var(--accent-dark);
+    color: #04100b;
+    border: none;
+    border-radius: 5px;
+    padding: 3px 9px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: var(--accent); color: #04100b; }
+  pre {
+    margin: 0;
+    font-family: "Fira Code", Consolas, Monaco, monospace;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #ecfdf5;
+  }
+
+  /* Individual Item List Inside Code Block */
+  .code-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .code-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: rgba(17, 36, 28, 0.65);
+    border: 1px solid #1b3a2d;
+    padding: 6px 9px;
+    border-radius: 6px;
+  }
+  .code-row:hover {
+    border-color: #2d5e49;
+    background: rgba(23, 49, 38, 0.9);
+  }
+  .code-row-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .code-row-note {
+    font-size: 0.7rem;
+    color: #86efac;
+  }
+
+  .example-block {
+    background: rgba(5, 13, 10, 0.65);
+    border: 1px dashed #3b6e57;
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .example-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--warn);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .example-block pre {
+    color: #fda4af;
+    user-select: all;
+  }
+
+  /* Live Preview Boxes */
+  .live-demo {
+    background: #ffffff;
+    color: #06281c;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 2px;
+  }
+  .live-demo-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #4b6b5d;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .demo-action-btn {
+    background: #11241c;
+    color: #34d399;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-right: 6px;
+    margin-bottom: 4px;
+  }
+  .demo-action-btn:hover { background: #1c3b2e; }
+  .demo-output-line {
+    font-family: monospace;
+    font-size: 0.8rem;
+    background: #ecfdf5;
+    padding: 6px 8px;
+    border-radius: 4px;
+    margin-top: 6px;
+    color: #064e3b;
+  }
+
+  /* Vocab Table */
+  .vocab-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .vocab-table th, .vocab-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  .vocab-table th {
+    background: #0c1b14;
+    color: var(--accent);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+  }
+  .vocab-term { font-weight: 700; color: #fff; }
+  .vocab-ex code {
+    background: var(--code-bg);
+    padding: 3px 6px;
+    border-radius: 4px;
+    color: #6ee7b7;
+    font-size: 0.8rem;
+    display: inline-block;
+    white-space: pre-wrap;
+  }
+
+  /* Floating JS Console Sandbox */
+  .sandbox-toggle {
+    position: fixed;
+    bottom: 16px;
+    right: 20px;
+    background: var(--accent-dark);
+    color: #04100b;
+    border: 1px solid var(--accent);
+    padding: 10px 16px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sandbox-drawer {
+    position: fixed;
+    bottom: 65px;
+    right: 20px;
+    width: min(700px, calc(100vw - 40px));
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+    z-index: 200;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sandbox-drawer.open { display: flex; }
+  .sandbox-head {
+    background: #0c1b14;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .run-js-btn {
+    background: #34d399;
+    color: #04100b;
+    border: none;
+    padding: 4px 12px;
+    border-radius: 5px;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .sandbox-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 250px;
+  }
+  .sandbox-body textarea {
+    background: var(--code-bg);
+    color: #ecfdf5;
+    border: none;
+    border-right: 1px solid var(--border);
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.82rem;
+    resize: none;
+    outline: none;
+  }
+  .console-out {
+    background: #030907;
+    color: #6ee7b7;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.82rem;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+  @media (max-width: 600px) {
+    .sandbox-body { grid-template-columns: 1fr; height: 340px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="title-group">
+      <h1><span class="material-icons">javascript</span> CS2 Interactive JavaScript Reference Sheet</h1>
+      <p>Click <strong>Copy</strong> next to any individual snippet or method to grab clean starter code.</p>
+    </div>
+    <div class="search-box">
+      <span class="material-icons">search</span>
+      <input type="text" id="searchInput" placeholder="Search variables, Math, if/else, arrays, vocab..." onkeyup="filterAll()">
+    </div>
+  </div>
+  <div class="tabs" id="tabBar">
+    <button class="tab-btn active" onclick="switchTab('sec1', this)">Section 1: JS Basics</button>
+    <button class="tab-btn" onclick="switchTab('sec2', this)">Section 2: Functions &amp; Comments</button>
+    <button class="tab-btn" onclick="switchTab('sec3', this)">Section 3: Conditionals &amp; Arrays</button>
+    <button class="tab-btn" onclick="switchTab('vocab', this)">Section 4: Vocab</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ==================== SECTION 1: JS BASICS ==================== -->
+  <section id="sec1" class="section-panel active">
+    <div class="section-banner">Section 1: JavaScript Basics</div>
+    <div class="grid">
+
+      <!-- Variables & Data Types -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>Variables &amp; Data Types</h3>
+          <span class="badge">var / let / const</span>
+        </div>
+        <p class="desc">A container that stores information. Data types include <strong>Strings</strong> (words/numbers in quotes), <strong>Integers</strong> (numbers), <strong>Booleans</strong> (<code>true</code> or <code>false</code>), and <strong>Null</strong> (equal to nothing—not even <code>0</code>).</p>
+        <div class="code-block">
+          <div class="code-label"><span>Individual Variable Templates</span></div>
+          <div class="code-list">
+            <div class="code-row"><div class="code-row-left"><pre>var name = "";</pre><span class="code-row-note">String (text in quotes)</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>var num = 0;</pre><span class="code-row-note">Integer (number value)</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>var isTrue = true;</pre><span class="code-row-note">Boolean (true or false)</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>var empty = null;</pre><span class="code-row-note">Null (nothing, not 0)</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+          </div>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>var name = "Mr. Pocock";
+var age = 29;
+var tf = true;
+var empty = null;</pre>
+        </div>
+      </div>
+
+      <!-- Objects -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>Objects</h3>
+          <span class="badge">{ key: value }</span>
+        </div>
+        <p class="desc">A chunk of code that can be used throughout a program. It can store text, numbers, functions, etc.</p>
+        <div class="code-block">
+          <div class="code-label"><span>Object Template</span><button class="copy-btn" onclick="copyCode(this)">Copy Template</button></div>
+          <pre>var objectName = {
+  key: "value",
+  numberKey: 0
+};</pre>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>var person = {
+  name: "Jake",
+  age: 14
+};</pre>
+        </div>
+      </div>
+
+      <!-- Console, Logs, Alerts, Prompts -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>Console, Logs, Alerts &amp; Prompts</h3>
+          <span class="badge">I/O &amp; Debugging</span>
+        </div>
+        <p class="desc"><code>console.log()</code> prints to the browser console for debugging. <code>alert()</code> shows a popup message. <code>prompt()</code> asks the user for input and stores it in a variable.</p>
+        <div class="code-block">
+          <div class="code-label"><span>Individual Input / Output Methods</span></div>
+          <div class="code-list">
+            <div class="code-row"><div class="code-row-left"><pre>console.log("");</pre><span class="code-row-note">Print text to console</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>console.log(variable);</pre><span class="code-row-note">Print variable value</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>console.log("" + variable);</pre><span class="code-row-note">Combine text and variable</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>alert("");</pre><span class="code-row-note">Popup message to user</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>var input = prompt("");</pre><span class="code-row-note">Popup asking for user input</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+          </div>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>console.log("Hello world!");
+alert("This is a popup!");
+var name = prompt("Enter your name:");
+console.log("Hello, " + name);</pre>
+        </div>
+        <div class="live-demo">
+          <span class="live-demo-label">Live Preview — Click to Test</span>
+          <button class="demo-action-btn" onclick="alert('This is a popup!')">Test alert()</button>
+          <button class="demo-action-btn" onclick="let n = prompt('Enter your name:'); if(n) document.getElementById('promptOut').innerText = 'Console output: Hello, ' + n;">Test prompt()</button>
+          <div id="promptOut" class="demo-output-line">Console output will appear here...</div>
+        </div>
+      </div>
+
+      <!-- Concatenation -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>Concatenation</h3>
+          <span class="badge">+ Operator</span>
+        </div>
+        <p class="desc">Combining text (strings) and/or variables together using the <code>+</code> sign.</p>
+        <div class="code-block">
+          <div class="code-label"><span>Individual Concatenation Patterns</span></div>
+          <div class="code-list">
+            <div class="code-row"><div class="code-row-left"><pre>"text1" + "text2"</pre><span class="code-row-note">Join two strings</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>"Hello, " + variable</pre><span class="code-row-note">Join text + variable</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>"Age: " + (5 + 3)</pre><span class="code-row-note">Join text + calculation</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+          </div>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>var first = "Computer";
+var second = "Science";
+var message = first + " " + second;
+console.log(message); // "Computer Science"</pre>
+        </div>
+      </div>
+
+      <!-- JS Math -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>JS Math</h3>
+          <span class="badge">Arithmetic &amp; Math</span>
+        </div>
+        <p class="desc">Used for performing arithmetic: addition (<code>+</code>), subtraction (<code>-</code>), multiplication (<code>*</code>), division (<code>/</code>), remainder (<code>%</code>), exponentiation (<code>**</code>), and rounding.</p>
+        <div class="code-block">
+          <div class="code-label"><span>Individual Math Operators &amp; Methods</span></div>
+          <div class="code-list">
+            <div class="code-row"><div class="code-row-left"><pre>+</pre><span class="code-row-note">Add numbers or join strings</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>-</pre><span class="code-row-note">Subtract</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>*</pre><span class="code-row-note">Multiply</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>/</pre><span class="code-row-note">Divide</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>%</pre><span class="code-row-note">Remainder (modulo)</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>**</pre><span class="code-row-note">Exponentiation (power)</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>Math.random()</pre><span class="code-row-note">Random number 0 – 0.999</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>Math.floor(number)</pre><span class="code-row-note">Round down</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>Math.ceil(number)</pre><span class="code-row-note">Round up</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+            <div class="code-row"><div class="code-row-left"><pre>Math.round(number)</pre><span class="code-row-note">Round to nearest integer</span></div><button class="copy-btn" onclick="copyRow(this)">Copy</button></div>
+          </div>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>var sum = 5 + 3;
+var difference = 10 - 4;
+var product = 6 * 2;
+var quotient = 15 / 3;
+var remainder = 10 % 3;
+var power = 2 ** 3;</pre>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: FUNCTIONS & COMMENTS ==================== -->
+  <section id="sec2" class="section-panel">
+    <div class="section-banner">Section 2: Functions, Parameters &amp; Comments</div>
+    <div class="grid">
+
+      <!-- Functions -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>Functions</h3>
+          <span class="badge">function name()</span>
+        </div>
+        <p class="desc">A block of code that performs a task. Functions can be called multiple times using <code>name();</code>.</p>
+        <div class="code-block">
+          <div class="code-label"><span>Individual Function Snippets</span></div>
+          <div class="code-list">
+            <div class="code-row">
+              <div class="code-row-left">
+                <span class="code-row-note">Basic function definition</span>
+                <pre>function name() {
+}</pre>
+              </div>
+              <button class="copy-btn" onclick="copyRow(this)">Copy</button>
+            </div>
+            <div class="code-row">
+              <div class="code-row-left">
+                <span class="code-row-note">Call a function</span>
+                <pre>name();</pre>
+              </div>
+              <button class="copy-btn" onclick="copyRow(this)">Copy</button>
+            </div>
+          </div>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>function sayHello() {
+  console.log("Hello!");
+}
+sayHello();</pre>
+        </div>
+      </div>
+
+      <!-- Parameters -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>Parameters</h3>
+          <span class="badge">(param1, param2)</span>
+        </div>
+        <p class="desc">Values passed into a function to customize what it does. Can pass strings, numbers, booleans, or arrays.</p>
+        <div class="code-block">
+          <div class="code-label"><span>Function With Parameters</span><button class="copy-btn" onclick="copyCode(this)">Copy Template</button></div>
+          <pre>function name(param1, param2) {
+}</pre>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>function greet(name) {
+  console.log("Hello, " + name);
+}
+greet("Aiden");
+greet("Jordan");</pre>
+        </div>
+      </div>
+
+      <!-- Comments -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>Comments</h3>
+          <span class="badge">// &amp; /* */</span>
+        </div>
+        <p class="desc">Used to explain code. Ignored by JavaScript when the program runs.</p>
+        <div class="code-block">
+          <div class="code-label"><span>Individual Comment Styles</span></div>
+          <div class="code-list">
+            <div class="code-row">
+              <div class="code-row-left">
+                <span class="code-row-note">Single-line comment</span>
+                <pre>// comment</pre>
+              </div>
+              <button class="copy-btn" onclick="copyRow(this)">Copy</button>
+            </div>
+            <div class="code-row">
+              <div class="code-row-left">
+                <span class="code-row-note">Multi-line comment</span>
+                <pre>/*
+  comment
+*/</pre>
+              </div>
+              <button class="copy-btn" onclick="copyRow(this)">Copy</button>
+            </div>
+          </div>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>// Single-line comment
+/*
+  Multi-line comment
+  Can span multiple lines
+*/</pre>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3: CONDITIONALS & ARRAYS ==================== -->
+  <section id="sec3" class="section-panel">
+    <div class="section-banner">Section 3: Conditionals &amp; Arrays</div>
+    <div class="grid">
+
+      <!-- If Statements -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>If Statements</h3>
+          <span class="badge">if (condition)</span>
+        </div>
+        <p class="desc">Executes code only if a condition is true. Conditions can use: <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>===</code>, <code>!==</code>.</p>
+        <div class="code-block">
+          <div class="code-label"><span>If Statement Template</span><button class="copy-btn" onclick="copyCode(this)">Copy Template</button></div>
+          <pre>if (condition) {
+}</pre>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>var temp = 70;
+if (temp > 80) {
+  console.log("Hot");
+}</pre>
+        </div>
+      </div>
+
+      <!-- Else Statements -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>Else Statements</h3>
+          <span class="badge">if / else</span>
+        </div>
+        <p class="desc">Always follows an <code>if</code>. Runs a block of code when the previous <code>if</code> condition is false.</p>
+        <div class="code-block">
+          <div class="code-label"><span>If / Else Template</span><button class="copy-btn" onclick="copyCode(this)">Copy Template</button></div>
+          <pre>if (condition) {
+} else {
+}</pre>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>var temp = 60;
+if (temp > 80) {
+  console.log("Hot");
+} else {
+  console.log("Not hot");
+}</pre>
+        </div>
+      </div>
+
+      <!-- Else If Statements -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>Else If Statements</h3>
+          <span class="badge">else if</span>
+        </div>
+        <p class="desc">Checks another condition if the previous <code>if</code> is false. Can use multiple <code>else if</code> checks and optionally ends with <code>else</code>.</p>
+        <div class="code-block">
+          <div class="code-label"><span>If / Else If / Else Template</span><button class="copy-btn" onclick="copyCode(this)">Copy Template</button></div>
+          <pre>if (condition1) {
+} else if (condition2) {
+} else {
+}</pre>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>var temp = 60;
+if (temp > 80) {
+  console.log("Hot");
+} else if (temp > 50) {
+  console.log("Warm");
+} else {
+  console.log("Cold");
+}</pre>
+        </div>
+      </div>
+
+      <!-- Arrays -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>Arrays</h3>
+          <span class="badge">[item1, item2]</span>
+        </div>
+        <p class="desc">Store multiple values (numbers, strings, booleans) in one variable. Can be empty or have many elements.</p>
+        <div class="code-block">
+          <div class="code-label"><span>Array Template</span><button class="copy-btn" onclick="copyCode(this)">Copy Template</button></div>
+          <pre>var arrayName = ["", "", ""];</pre>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>var fruits = ["apple", "banana", "orange"];</pre>
+        </div>
+      </div>
+
+      <!-- Accessing Elements in Arrays -->
+      <div class="card searchable">
+        <div class="card-header">
+          <h3>Accessing Elements in Arrays</h3>
+          <span class="badge">array[index]</span>
+        </div>
+        <p class="desc">Get a specific value from an array using its index number.</p>
+        <div class="rule-alert"><strong>RULE:</strong> Index numbers always start at <code>0</code>!</div>
+        <div class="code-block">
+          <div class="code-label"><span>Array Index Template</span><button class="copy-btn" onclick="copyCode(this)">Copy Template</button></div>
+          <pre>array[0]</pre>
+        </div>
+        <div class="example-block">
+          <span class="example-label">Example</span>
+          <pre>var fruits = ["apple", "banana", "orange"];
+console.log(fruits[0]); // "apple"
+console.log(fruits[2]); // "orange"</pre>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 4: VOCAB ==================== -->
+  <section id="vocab" class="section-panel">
+    <div class="section-banner">Section 4: JavaScript Vocabulary</div>
+    <table class="vocab-table">
+      <thead>
+        <tr>
+          <th style="width: 20%;">Term</th>
+          <th style="width: 50%;">Definition</th>
+          <th style="width: 30%;">Example</th>
+        </tr>
+      </thead>
+      <tbody id="vocabBody"></tbody>
+    </table>
+  </section>
+
+</main>
+
+<!-- Floating Live JS Console Sandbox -->
+<button class="sandbox-toggle" onclick="toggleSandbox()">
+  <span class="material-icons" style="font-size: 18px;">terminal</span> Try JS Console
+</button>
+<div class="sandbox-drawer" id="sandboxDrawer">
+  <div class="sandbox-head">
+    <span>Live JavaScript Test Console</span>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="run-js-btn" onclick="runSandbox()">&#9654; Run Code</button>
+      <button onclick="toggleSandbox()" style="background:none; border:none; color:#86efac; cursor:pointer; font-size:1.1rem;">&times;</button>
+    </div>
+  </div>
+  <div class="sandbox-body">
+    <textarea id="sandboxInput">var fruits = ["apple", "banana", "orange"];
+console.log("First fruit: " + fruits[0]);
+
+var temp = 75;
+if (temp > 80) {
+  console.log("Hot");
+} else if (temp > 50) {
+  console.log("Warm");
+} else {
+  console.log("Cold");
+}</textarea>
+    <div class="console-out" id="consoleOut">// Click "Run Code" to see console.log() output...</div>
+  </div>
+</div>
+
+<script>
+  const vocabList = [
+    { term: "JavaScript", def: "A popular programming language that can be used to help a website work.", ex: "" },
+    { term: "Syntax", def: "The spelling and grammar of a programming language.", ex: "" },
+    { term: "Script tag", def: "A script tag allows JavaScript to be used in an HTML file.", ex: "<script>JavaScript goes here<\/script>" },
+    { term: "JavaScript variables", def: "A container that stores information.", ex: "var age = 15;\nlet food = \"pizza\";\nconst homework = false;" },
+    { term: "JavaScript objects", def: "A chunk of code that can be used throughout a program. It can be text, numbers, functions, etc.", ex: "var person = {\n  name: \"Jake\",\n  age: 14\n};" },
+    { term: "Best practice", def: "The standard set of rules in programming that helps improve code.", ex: "" },
+    { term: "String", def: "A string is a set of words or numbers that are surrounded by quotation marks.", ex: "var example = \"I am a string\";" },
+    { term: "Integer", def: "An integer is a data type that means a number value.", ex: "var example = 12;" },
+    { term: "Boolean", def: "A data type that represents the value of True or False.", ex: "var example = false;" },
+    { term: "Null", def: "Null is equal to nothing.", ex: "var example = null;" },
+    { term: "JS Comments", def: "Comments are notes in the code that do not run.", ex: "// This is a javascript comment" },
+    { term: "Console", def: "The area of the computer that notes from a program can be printed to.", ex: "" },
+    { term: "JavaScript functions", def: "A piece of code that executes a certain command.", ex: "function hello() {\n  console.log(\"Hello\");\n}" },
+    { term: "console.log()", def: "This is the function that records code to the console.", ex: "console.log(\"Hello\");" },
+    { term: "Alert function", def: "The alert function causes code to pop up that \"alerts\" the user of information.", ex: "alert(\"Hello\");" },
+    { term: "Prompt function", def: "A function that prompts the user to put something in an empty field.", ex: "var example = prompt(\"How are you?\");" },
+    { term: "Concatenation", def: "Adding strings together to create longer strings.", ex: "console.log(\"This is \" + \"an example of \" + \"concatenation\");" },
+    { term: "Counter", def: "A variable that is designed to keep track of how many times a number has incremented.", ex: "" },
+    { term: "Increment", def: "Incrementing and decrementing move a value up or down by 1 by using two plus signs or two minus signs.", ex: "i++\ni--" },
+    { term: "Declaration", def: "When something is declared, that means it has been created or built out.", ex: "var x = 10;" },
+    { term: "Return", def: "Whatever information is ultimately generated by a function.", ex: "function getNumber(num) {\n  return \"The number you entered is \" + num;\n}" },
+    { term: "Called", def: "When a function is called, that means you tell the function to run its code.", ex: "functionName()" },
+    { term: "Parameter", def: "Specific information that gets passed into a function. Goes inside the parentheses of a function.", ex: "function getNumber(num) {\n  return \"The number you entered is \" + num;\n}" },
+    { term: "Argument", def: "A function argument is the information that goes inside the parentheses of the function call.", ex: "getNumber(5);" },
+    { term: "If statements", def: "A set of code that checks to see if a certain condition is met.", ex: "if (5 > 4) {\n  console.log(\"Five is greater than 4.\");\n}" },
+    { term: "Condition", def: "Checking to see what kind of value a piece of data has.", ex: "(x == 10)\n(x >= 15)\n(x == \"Toad\")" },
+    { term: "Curly brackets", def: "Used to group blocks of code together (like opening and closing tags in HTML).", ex: "{ }" },
+    { term: "Comparison operator", def: "A character that compares two things.", ex: ">, <, >=, <=, ===, !==" },
+    { term: "Else statement", def: "The else statement is what catches everything that does not fit into the if statement.", ex: "if (condition) {\n  // code if condition is met\n} else {\n  // code if condition is not met\n}" },
+    { term: "Not equal", def: "When something is not equal to another.", ex: "!=" },
+    { term: "AND condition", def: "When you want two conditions to be met.", ex: "(10 > 5 && 1 < 2)" },
+    { term: "OR condition", def: "When you want to check to see if one condition OR another condition is met.", ex: "(5 > 1 || 8 < 4)" },
+    { term: "Array", def: "A grouping of information.", ex: "var arr = [\"cow\", \"horse\", \"duck\", \"sheep\"];" },
+    { term: "Index number", def: "Measures what position a character or item is in the sequence of an array.", ex: "Index numbers start at 0" }
+  ];
+
+  // Populate Vocab Table
+  const vocabBody = document.getElementById('vocabBody');
+  vocabList.forEach(v => {
+    const tr = document.createElement('tr');
+    tr.className = 'searchable';
+    const escapedEx = v.ex ? `<code>${v.ex.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code>` : '—';
+    tr.innerHTML = `
+      <td class="vocab-term">${v.term}</td>
+      <td>${v.def}</td>
+      <td class="vocab-ex">${escapedEx}</td>
+    `;
+    vocabBody.appendChild(tr);
+  });
+
+  // Tab Switching
+  function switchTab(id, btn) {
+    document.getElementById('searchInput').value = '';
+    document.body.classList.remove('searching');
+    document.querySelectorAll('.searchable').forEach(el => el.style.display = '');
+    document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Copy Helpers (Sandboxed Iframe Compatible)
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-block').querySelector('pre').innerText;
+    copyText(codeText, btn, btn.innerText);
+  }
+
+  function copyRow(btn) {
+    const codeText = btn.closest('.code-row').querySelector('pre').innerText;
+    copyText(codeText, btn, btn.innerText);
+  }
+
+  function legacyCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function showFeedback(labelEl, defaultText, success) {
+    if (success) {
+      labelEl.innerText = 'Copied!';
+      labelEl.style.background = '#a7f3d0';
+      labelEl.style.color = '#04100b';
+    } else {
+      labelEl.innerText = 'Press Ctrl+C';
+      labelEl.style.background = '#f59e0b';
+      labelEl.style.color = '#04100b';
+    }
+    setTimeout(() => {
+      labelEl.innerText = defaultText;
+      labelEl.style.background = '';
+      labelEl.style.color = '';
+    }, 1500);
+  }
+
+  function copyText(text, labelEl, defaultText) {
+    if (legacyCopy(text)) {
+      showFeedback(labelEl, defaultText, true);
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showFeedback(labelEl, defaultText, true),
+        () => showFeedback(labelEl, defaultText, false)
+      );
+    } else {
+      showFeedback(labelEl, defaultText, false);
+    }
+  }
+
+  // Live Search Filter
+  function filterAll() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    if (!q) {
+      document.body.classList.remove('searching');
+      document.querySelectorAll('.searchable').forEach(el => el.style.display = '');
+      return;
+    }
+    document.body.classList.add('searching');
+    document.querySelectorAll('.searchable').forEach(el => {
+      const match = el.innerText.toLowerCase().includes(q);
+      el.style.display = match ? '' : 'none';
+    });
+  }
+
+  // JS Console Sandbox Drawer
+  function toggleSandbox() {
+    const drawer = document.getElementById('sandboxDrawer');
+    drawer.classList.toggle('open');
+    if (drawer.classList.contains('open')) runSandbox();
+  }
+
+  function runSandbox() {
+    const code = document.getElementById('sandboxInput').value;
+    const outEl = document.getElementById('consoleOut');
+    const logs = [];
+    const customConsole = {
+      log: (...args) => logs.push(args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ')),
+      warn: (...args) => logs.push('[WARN] ' + args.join(' ')),
+      error: (...args) => logs.push('[ERROR] ' + args.join(' '))
+    };
+    try {
+      const fn = new Function('console', code);
+      fn(customConsole);
+      outEl.style.color = '#6ee7b7';
+      outEl.innerText = logs.length ? logs.join('\n') : '(Code ran successfully — no console.log output)';
+    } catch (err) {
+      outEl.style.color = '#fb7185';
+      outEl.innerText = err.name + ': ' + err.message;
+    }
+  }
+</script>
+</body>
+</html>
